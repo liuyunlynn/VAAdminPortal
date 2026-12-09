@@ -223,8 +223,8 @@ const useStyles = makeStyles({
     minWidth: '145px',
   },
   searchInput: {
-    width: '240px',
-    minWidth: '240px',
+    width: '320px',
+    minWidth: '320px',
   },
   tableCard: {
     padding: '8px',
@@ -603,7 +603,7 @@ export default function DashboardPage({ admin }: { admin: AdminInfo }) {
                   value={search}
                   onChange={(_, d) => setSearch(d.value)}
                   contentBefore={<SearchRegular />}
-                  placeholder="Name, business, or email"
+                  placeholder="Name, Business, Email or App ID"
                 />
               </Field>
               <Field label="Page size">

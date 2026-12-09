@@ -62,6 +62,7 @@ namespace VAAdminPortalAPI.Services
                     var term = queryModel.SearchTerm.Trim();
                     query = query.Where(r =>
                         r.DisplayName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                        r.AppId.Contains(term, StringComparison.OrdinalIgnoreCase) ||
                         r.LegalEntity.BusinessName.Contains(term, StringComparison.OrdinalIgnoreCase) ||
                         r.PrimaryContact.Email.Contains(term, StringComparison.OrdinalIgnoreCase));
                 }

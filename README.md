@@ -197,6 +197,9 @@ requires passed validation and valid agreement acceptance.
 The frontend displays `Attested` as `Verified`, including the Bot status filter;
 filter requests continue to send the backend value `Attested`.
 
+Registration search supports name, business, email, and App ID through the existing
+`searchTerm` query parameter, which is forwarded to Teams Graph.
+
 Validation approval calls the admin endpoint using the registration's tenant ID:
 
 ```text
