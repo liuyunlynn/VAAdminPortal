@@ -33,17 +33,13 @@ import {
   CopyRegular,
   DismissCircleRegular,
   DismissRegular,
-  LightbulbRegular,
 } from '@fluentui/react-icons';
 import { applyRegistrationAction } from '../api/client';
 import type {
   AiVirtualAssistantRegistration,
   RegistrationAction,
 } from '../api/types';
-import CopilotIcon from './CopilotIcon';
 import { formatDate, statusBadgeColor } from './status';
-
-type FailedReview = 'validation';
 
 const useStyles = makeStyles({
   drawer: {
@@ -125,36 +121,9 @@ const useStyles = makeStyles({
     borderLeft: `3px solid ${tokens.colorPaletteRedBorder2}`,
     borderRadius: tokens.borderRadiusMedium,
   },
-  failureHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '10px',
-  },
   failureReason: {
     whiteSpace: 'pre-wrap',
     wordBreak: 'break-word',
-  },
-  guidanceIntro: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: '10px',
-    padding: '12px',
-    marginBottom: '14px',
-    backgroundColor: tokens.colorNeutralBackground2,
-    borderRadius: tokens.borderRadiusMedium,
-  },
-  guidanceIcon: {
-    color: tokens.colorBrandForeground1,
-    fontSize: '22px',
-    flexShrink: 0,
-  },
-  guidanceList: {
-    margin: 0,
-    paddingLeft: '20px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '10px',
   },
   actions: {
     display: 'flex',
@@ -239,48 +208,13 @@ function Row({
   );
 }
 
-function getCopilotGuidance(reason: string): string[] {
-  const normalizedReason = reason.toLowerCase();
-  const guidance = [
-    'Confirm the app ID, tenant ID, and submitted domain match the source registration.',
-    'Ask the technical contact to correct the failed item and provide evidence of a successful re-validation.',
-    'Use Request re-validation after the updated details have been confirmed.',
-  ];
-
-  if (normalizedReason.includes('domain') || normalizedReason.includes('tenant')) {
-    guidance.unshift('Verify domain ownership and tenant association before requesting another validation.');
-  } else if (normalizedReason.includes('contact') || normalizedReason.includes('email')) {
-    guidance.unshift('Confirm the listed contact is reachable and authorized to respond for this registration.');
-  }
-
-  return guidance;
-}
-
-function FailureCard({
-  review,
-  reason,
-  onAskCopilot,
-}: {
-  review: FailedReview;
-  reason?: string | null;
-  onAskCopilot: (review: FailedReview, reason: string) => void;
-}) {
+function FailureCard({ reason }: { reason?: string | null }) {
   const styles = useStyles();
   const displayReason = reason?.trim() || 'No failure reason was provided.';
 
   return (
     <div className={styles.failureCard} role="status">
-      <div className={styles.failureHeader}>
-        <Subtitle2>Validation failed</Subtitle2>
-        <Button
-          size="small"
-          appearance="subtle"
-          icon={<CopilotIcon fontSize={16} />}
-          onClick={() => onAskCopilot(review, displayReason)}
-        >
-          Ask Copilot
-        </Button>
-      </div>
+      <Subtitle2>Validation failed</Subtitle2>
       <Caption1 className={styles.label}>Failure reason</Caption1>
       <Body1 className={styles.failureReason}>{displayReason}</Body1>
     </div>
@@ -303,10 +237,6 @@ export default function RegistrationDetailPanel({
   const [reason, setReason] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [copilotReview, setCopilotReview] = useState<{
-    review: FailedReview;
-    reason: string;
-  } | null>(null);
   const fullyPassed = registration?.verified === true;
   const actionDetails = pendingAction ? ACTIONS[pendingAction] : null;
   const hasIdentity = Boolean(registration?.id?.trim() && registration.tenantId?.trim());
@@ -429,13 +359,7 @@ export default function RegistrationDetailPanel({
               </div>
               {registration.validationStatus === 'Failed' && (
                 <div className={styles.failureList}>
-                  <FailureCard
-                    review="validation"
-                    reason={registration.validationFailureReason}
-                    onAskCopilot={(review, failureReason) =>
-                      setCopilotReview({ review, reason: failureReason })
-                    }
-                  />
+                  <FailureCard reason={registration.validationFailureReason} />
                 </div>
               )}
             </div>
@@ -593,45 +517,6 @@ export default function RegistrationDetailPanel({
                 onClick={submitAction}
               >
                 {submitting ? 'Applying...' : actionDetails?.confirmLabel}
-              </Button>
-            </DialogActions>
-          </DialogBody>
-        </DialogSurface>
-      </Dialog>
-
-      <Dialog
-        open={copilotReview != null}
-        onOpenChange={(_, data) => !data.open && setCopilotReview(null)}
-      >
-        <DialogSurface>
-          <DialogBody>
-            <DialogTitle>
-              Copilot suggestions for validation
-            </DialogTitle>
-            <DialogContent>
-              <div className={styles.guidanceIntro}>
-                <LightbulbRegular className={styles.guidanceIcon} />
-                <div>
-                  <Caption1 className={styles.label}>Based on the failure reason</Caption1>
-                  <Body1 className={styles.failureReason}>{copilotReview?.reason}</Body1>
-                </div>
-              </div>
-              {copilotReview && (
-                <ol className={styles.guidanceList}>
-                  {getCopilotGuidance(copilotReview.reason).map((item) => (
-                    <li key={item}>
-                      <Body1>{item}</Body1>
-                    </li>
-                  ))}
-                </ol>
-              )}
-              <Caption1 className={styles.label} style={{ display: 'block', marginTop: '16px' }}>
-                Copilot suggestions are advisory. Review the evidence before changing a status.
-              </Caption1>
-            </DialogContent>
-            <DialogActions>
-              <Button appearance="primary" onClick={() => setCopilotReview(null)}>
-                Done
               </Button>
             </DialogActions>
           </DialogBody>
