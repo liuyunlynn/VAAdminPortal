@@ -226,23 +226,25 @@ export default function RegistrationDetailPanel({
   open,
   onClose,
   onActionComplete,
+  onViewHistory,
 }: {
   registration: AiVirtualAssistantRegistration | null;
   open: boolean;
   onClose: () => void;
   onActionComplete: (registration: AiVirtualAssistantRegistration) => void;
+  onViewHistory: (registration: AiVirtualAssistantRegistration) => void;
 }) {
   const styles = useStyles();
   const [pendingAction, setPendingAction] = useState<RegistrationAction | null>(null);
   const [reason, setReason] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const fullyPassed = registration?.verified === true;
+  const fullyPassed = registration?.verified === true && !registration.isDeleted;
   const actionDetails = pendingAction ? ACTIONS[pendingAction] : null;
   const hasIdentity = Boolean(registration?.id?.trim() && registration.tenantId?.trim());
 
   const isActionDisabled = (action: RegistrationAction) => {
-    if (!hasIdentity || submitting) return true;
+    if (!hasIdentity || submitting || registration?.isDeleted) return true;
     switch (action) {
       case 'ApproveRegistration':
       case 'ApproveValidation':
@@ -471,6 +473,18 @@ export default function RegistrationDetailPanel({
                   style={{ display: 'none' }}
                 >
                   Request re-validation
+                </Button>
+              </div>
+            </div>
+            <Divider />
+            <div className={styles.actions}>
+              <Subtitle2>Operation history</Subtitle2>
+              <div>
+                <Button
+                  disabled={!registration.appId?.trim()}
+                  onClick={() => onViewHistory(registration)}
+                >
+                  View operation history
                 </Button>
               </div>
             </div>

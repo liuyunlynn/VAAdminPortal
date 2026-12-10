@@ -6,6 +6,8 @@ import type {
   RegistrationList,
   RegistrationActionRequest,
   RegistrationQuery,
+  OperationHistoryPage,
+  OperationHistoryDetail,
 } from './types';
 
 // Base path is relative so the same build works whether served by the backend
@@ -97,6 +99,7 @@ export async function getRegistrations(
   if (query.searchTerm) params.set('searchTerm', query.searchTerm);
   if (query.validationStatus) params.set('validationStatus', query.validationStatus);
   if (query.verification) params.set('verification', query.verification);
+  if (query.deletionStatus) params.set('deletionStatus', query.deletionStatus);
 
   const res = await apiFetch(
     `${BASE}/Admin/GetAiVirtualAssistantRegistrations?${params.toString()}`,
@@ -106,6 +109,33 @@ export async function getRegistrations(
     },
   );
   return unwrap<RegistrationList>(res);
+}
+
+export async function getOperationHistory(
+  appId: string,
+  region: string,
+  continuationToken?: string | null,
+): Promise<OperationHistoryPage> {
+  const params = new URLSearchParams({ appId, region });
+  if (continuationToken) params.set('continuationToken', continuationToken);
+  const res = await apiFetch(`${BASE}/Admin/GetOperationHistory?${params.toString()}`, {
+    cache: 'no-store',
+    headers: { Accept: 'application/json' },
+  });
+  return unwrap<OperationHistoryPage>(res);
+}
+
+export async function getOperation(
+  appId: string,
+  region: string,
+  operationId: string,
+): Promise<OperationHistoryDetail> {
+  const params = new URLSearchParams({ appId, region, operationId });
+  const res = await apiFetch(`${BASE}/Admin/GetOperation?${params.toString()}`, {
+    cache: 'no-store',
+    headers: { Accept: 'application/json' },
+  });
+  return unwrap<OperationHistoryDetail>(res);
 }
 
 export async function applyRegistrationAction(

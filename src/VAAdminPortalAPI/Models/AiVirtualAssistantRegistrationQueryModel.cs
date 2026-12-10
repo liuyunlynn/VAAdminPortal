@@ -2,6 +2,13 @@
 
 namespace VAAdminPortalAPI.Models
 {
+    public enum RegistrationDeletionStatus
+    {
+        Active,
+        All,
+        Deleted
+    }
+
     public class AiVirtualAssistantRegistrationQueryModel
     {
         [JsonPropertyName("pageIndex")]
@@ -24,5 +31,8 @@ namespace VAAdminPortalAPI.Models
 
         [JsonPropertyName("verification")]
         public string? Verification { get; set; }
+
+        [JsonPropertyName("deletionStatus")]
+        public RegistrationDeletionStatus DeletionStatus { get; set; } = RegistrationDeletionStatus.Active;
     }
 }

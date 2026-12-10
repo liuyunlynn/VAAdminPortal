@@ -22,6 +22,14 @@ namespace VAAdminPortalAPI.Services
             this.tgsClient = tgsClient;
         }
 
+        public Task<OperationHistoryPage> GetOperationHistoryAsync(
+            string tenantId, string appId, string region, string? continuationToken, CancellationToken cancellationToken) =>
+            tgsClient.GetOperationHistoryAsync(tenantId, appId, region, continuationToken, cancellationToken);
+
+        public Task<OperationHistoryDetail> GetOperationAsync(
+            string tenantId, string appId, string region, string operationId, CancellationToken cancellationToken) =>
+            tgsClient.GetOperationAsync(tenantId, appId, region, operationId, cancellationToken);
+
         public async Task<AiVirtualAssistantRegistrationListModel> GetAiVirtualAssistantRegistrationsAsync(
             string tenantId,
             AiVirtualAssistantRegistrationQueryModel queryModel,
@@ -31,6 +39,14 @@ namespace VAAdminPortalAPI.Services
                 await tgsClient.GetAiVirtualAssistantsAsync(tenantId, queryModel, cancellationToken);
             IEnumerable<AiVirtualAssistantRegistrationModel> query =
                 registrations.OrderBy(r => r.CreatedDateTime);
+
+            query = (queryModel?.DeletionStatus ?? RegistrationDeletionStatus.Active) switch
+            {
+                RegistrationDeletionStatus.Active => query.Where(r => !r.IsDeleted),
+                RegistrationDeletionStatus.Deleted => query.Where(r => r.IsDeleted),
+                RegistrationDeletionStatus.All => query,
+                _ => throw new ArgumentOutOfRangeException(nameof(queryModel), "Invalid deletion status.")
+            };
 
             if (queryModel != null)
             {

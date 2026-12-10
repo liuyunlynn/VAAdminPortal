@@ -29,6 +29,12 @@ namespace VAAdminPortalAPI.Models
         [JsonPropertyName("displayName")]
         public string DisplayName { get; set; } = string.Empty;
 
+        [JsonPropertyName("region")]
+        public string? Region { get; set; }
+
+        [JsonPropertyName("isDeleted")]
+        public bool IsDeleted { get; set; }
+
         /// <summary>
         /// Gets or sets the domain (Graph-populated, optional).
         /// </summary>

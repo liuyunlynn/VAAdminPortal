@@ -3,6 +3,7 @@
 export type ValidationStatus = 'NotStarted' | 'Pending' | 'Passed' | 'Failed';
 export type BotVerificationLevel = 'Registered' | 'Attested';
 export type EntityType = 'Company' | 'Individual';
+export type RegistrationDeletionStatus = 'Active' | 'All' | 'Deleted';
 
 export interface ResponseMessage {
   code?: string | null;
@@ -70,6 +71,8 @@ export interface AiVirtualAssistantRegistration {
   appId: string;
   tenantId: string;
   displayName: string;
+  region?: string | null;
+  isDeleted: boolean;
   domain?: string | null;
   logoUrl?: string | null;
   privacyStatementUrl?: string | null;
@@ -114,4 +117,38 @@ export interface RegistrationQuery {
   searchTerm?: string | null;
   validationStatus?: ValidationStatus | null;
   verification?: BotVerificationLevel | null;
+  deletionStatus?: RegistrationDeletionStatus;
+}
+
+export interface OperationValidationState {
+  status: string | null;
+  updatedDateTime: string | null;
+  failureReason: string | null;
+}
+
+export interface OperationHistoryEntry {
+  id: string;
+  tenantId: string | null;
+  registrationId: string | null;
+  appId: string | null;
+  operationType: string;
+  occurredDateTime: string;
+  actorUserId: string | null;
+  actorAppId: string | null;
+  requestPath: string | null;
+  resourceVersion: string | null;
+  beforeValidationState: OperationValidationState | null;
+  afterValidationState: OperationValidationState | null;
+}
+
+export interface OperationHistoryPage {
+  value: OperationHistoryEntry[];
+  hasMore: boolean;
+  continuationToken: string | null;
+}
+
+export interface OperationHistoryDetail {
+  id: string;
+  beforeSnapshot: string | null;
+  afterSnapshot: string | null;
 }

@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Button, Card, Spinner, Title2 } from '@fluentui/react-components';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
+import OperationHistoryPage from './pages/OperationHistoryPage';
 import { getAdminInfo, HttpError } from './api/client';
 import type { AdminInfo } from './api/types';
 
@@ -75,6 +76,12 @@ export default function App() {
         path="/dashboard"
         element={isAuthenticated
           ? <DashboardPage admin={session.admin} />
+          : <Navigate to="/" replace />}
+      />
+      <Route
+        path="/operation-history"
+        element={isAuthenticated
+          ? <OperationHistoryPage />
           : <Navigate to="/" replace />}
       />
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -113,7 +113,7 @@ export default function RegistrationTable({
           </TableHeader>
           <TableBody>
             {items.map((item) => {
-              const fullyPassed = item.verified;
+              const fullyPassed = item.verified && !item.isDeleted;
               return (
               <TableRow key={item.id} className={fullyPassed ? styles.fullyPassedRow : undefined}>
                 <TableCell>
@@ -138,6 +138,7 @@ export default function RegistrationTable({
                             </Badge>
                           )}
                         </div>
+                        {item.isDeleted && <Badge appearance="tint" color="danger">Deleted</Badge>}
                         <div className={styles.sub}>{item.primaryContact.email}</div>
                       </div>
                     </div>

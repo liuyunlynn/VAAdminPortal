@@ -200,6 +200,26 @@ filter requests continue to send the backend value `Attested`.
 Registration search supports name, business, email, and App ID through the existing
 `searchTerm` query parameter, which is forwarded to Teams Graph.
 
+The registration filter defaults to **Active**. **All** includes deleted
+registrations and **Deleted** shows only deleted registrations. The portal requests
+all matching TGS pages before applying its deleted-only filter and pagination.
+
+The header's operation-history button opens a search by application ID and region.
+The history button in a registration's details fills both values automatically.
+History is regional; search each relevant region separately. Mutation records can
+open a side-by-side, formatted JSON snapshot comparison. Use the previous and
+next controls to navigate history pages; the total number of pages is not known
+in advance. Snapshot strings may
+contain contact and other sensitive registration information. TGS continuation
+tokens are passed through the portal; its returned URL is never followed.
+
+Run the frontend snapshot comparison tests with Node.js 22.18 or later:
+
+```powershell
+Set-Location .\src\VAAdminPortalAPI\ClientApp
+npm test
+```
+
 Validation approval calls the admin endpoint using the registration's tenant ID:
 
 ```text

@@ -56,12 +56,57 @@ namespace VAAdminPortalAPI.Controllers
             [FromQuery] AiVirtualAssistantRegistrationQueryModel queryModel,
             CancellationToken cancellationToken)
         {
+            if (!Enum.IsDefined(queryModel.DeletionStatus))
+            {
+                return BadRequest("A valid registration deletion status is required.");
+            }
+
             var registrations = await _adminService.GetAiVirtualAssistantRegistrationsAsync(
                 GetRequiredTenantId(),
                 queryModel,
                 cancellationToken);
             var response = new Response<AiVirtualAssistantRegistrationListModel>(registrations);
             return Ok(response);
+        }
+
+        [HttpGet(Name = "GetOperationHistory")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<ActionResult> GetOperationHistory(
+            [FromQuery] string appId,
+            [FromQuery] string region,
+            [FromQuery] string? continuationToken,
+            CancellationToken cancellationToken)
+        {
+            if (!Guid.TryParse(appId, out Guid id) || id == Guid.Empty || string.IsNullOrWhiteSpace(region))
+            {
+                return BadRequest("A valid app ID and region are required.");
+            }
+
+            var history = await _adminService.GetOperationHistoryAsync(
+                GetRequiredTenantId(), appId, region.Trim(), continuationToken, cancellationToken);
+            return Ok(new Response<OperationHistoryPage>(history));
+        }
+
+        [HttpGet(Name = "GetOperation")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<ActionResult> GetOperation(
+            [FromQuery] string appId,
+            [FromQuery] string region,
+            [FromQuery] string operationId,
+            CancellationToken cancellationToken)
+        {
+            if (!Guid.TryParse(appId, out Guid id) || id == Guid.Empty ||
+                string.IsNullOrWhiteSpace(region) || string.IsNullOrWhiteSpace(operationId) ||
+                !operationId.StartsWith("ava-operation:", StringComparison.Ordinal) ||
+                operationId.Any(character => char.IsControl(character) || character is '/' or '\\' or '?' or '#') ||
+                System.Text.Encoding.UTF8.GetByteCount(operationId) > 1023)
+            {
+                return BadRequest("A valid app ID, region and operation ID are required.");
+            }
+
+            var operation = await _adminService.GetOperationAsync(
+                GetRequiredTenantId(), appId, region.Trim(), operationId, cancellationToken);
+            return Ok(new Response<OperationHistoryDetail>(operation));
         }
 
         [HttpPost(Name = "ApplyRegistrationAction")]

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Avatar,
   Body1,
@@ -24,6 +25,7 @@ import {
   ArrowClockwiseRegular,
   AlertRegular,
   BotSparkleRegular,
+  HistoryRegular,
   SearchRegular,
   SignOutRegular,
 } from '@fluentui/react-icons';
@@ -41,6 +43,7 @@ import type {
   AllOverview,
   BotVerificationLevel,
   RegistrationQuery,
+  RegistrationDeletionStatus,
   ValidationStatus,
 } from '../api/types';
 import RegistrationTable from '../components/RegistrationTable';
@@ -255,6 +258,7 @@ const VALIDATION_OPTIONS: (ValidationStatus | 'All')[] = [
   'Failed',
 ];
 const VERIFICATION_OPTIONS: (BotVerificationLevel | 'All')[] = ['All', 'Registered', 'Attested'];
+const DELETION_OPTIONS: RegistrationDeletionStatus[] = ['All', 'Active', 'Deleted'];
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 const DEFAULT_PAGE_SIZE = 50;
 const NOTIFICATIONS_LAST_READ_KEY = 'va-admin-portal-notifications-last-read';
@@ -269,6 +273,7 @@ const PAGE_SIZE_DROPDOWN_WIDTH = dropdownWidth(PAGE_SIZE_OPTIONS.map(String));
 export default function DashboardPage({ admin }: { admin: AdminInfo }) {
   const styles = useStyles();
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const {
     items, notificationItems, notificationStatus, notificationError,
     totalCount, status, error, selectedRegistration: selected,
@@ -276,6 +281,7 @@ export default function DashboardPage({ admin }: { admin: AdminInfo }) {
 
   const [search, setSearch] = useState('');
   const [validation, setValidation] = useState<ValidationStatus | 'All'>('All');
+  const [deletionStatus, setDeletionStatus] = useState<RegistrationDeletionStatus>('Active');
   const [verification, setVerification] = useState<BotVerificationLevel | 'All'>('All');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -289,6 +295,7 @@ export default function DashboardPage({ admin }: { admin: AdminInfo }) {
   const [overviewEndDate, setOverviewEndDate] = useState('');
   const [overviewLoading, setOverviewLoading] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [historyPath, setHistoryPath] = useState<string | null>(null);
   const [notificationsLastReadAt, setNotificationsLastReadAt] = useState<string | null>(() =>
     localStorage.getItem(NOTIFICATIONS_LAST_READ_KEY),
   );
@@ -318,6 +325,21 @@ export default function DashboardPage({ admin }: { admin: AdminInfo }) {
     dispatch(fetchRegistrationNotifications());
   }, [dispatch]);
 
+  useEffect(() => {
+    if (!historyPath || selected) return;
+    // Let the modal drawer restore accessibility before unmounting the dashboard.
+    const root = document.getElementById('root');
+    const navigateWhenDrawerClosed = () => {
+      if (root?.getAttribute('aria-hidden') === 'true') return;
+      setHistoryPath(null);
+      navigate(historyPath);
+    };
+    const observer = new MutationObserver(navigateWhenDrawerClosed);
+    if (root) observer.observe(root, { attributes: true, attributeFilter: ['aria-hidden'] });
+    navigateWhenDrawerClosed();
+    return () => observer.disconnect();
+  }, [historyPath, selected, navigate]);
+
   const newFailedNotificationCount = useMemo(
     () => countNewFailedRegistrations(notificationItems, notificationsLastReadAt),
     [notificationItems, notificationsLastReadAt],
@@ -341,6 +363,7 @@ export default function DashboardPage({ admin }: { admin: AdminInfo }) {
     searchTerm: search.trim() || null,
     validationStatus: validation === 'All' ? null : validation,
     verification: verification === 'All' ? null : verification,
+    deletionStatus,
   });
 
   const handleQuery = () => {
@@ -420,6 +443,15 @@ export default function DashboardPage({ admin }: { admin: AdminInfo }) {
           Teams Bot Identification Program Admin Portal
         </div>
         <div className={styles.userBox}>
+          <Tooltip content="Operation history" relationship="label">
+            <Button
+              className={styles.notificationButton}
+              appearance="subtle"
+              icon={<HistoryRegular />}
+              aria-label="Open operation history"
+              onClick={() => navigate('/operation-history')}
+            />
+          </Tooltip>
           <Tooltip
             content={notificationStatus === 'loading'
               ? 'Loading failed bot notifications...'
@@ -539,6 +571,24 @@ export default function DashboardPage({ admin }: { admin: AdminInfo }) {
         <Card className={styles.tableCard}>
           <Toolbar className={styles.filterToolbar}>
             <div className={styles.filters}>
+              <Field label="Registration">
+                <Dropdown
+                style={{
+                    width: VERIFICATION_DROPDOWN_WIDTH,
+                    minWidth: VERIFICATION_DROPDOWN_WIDTH,
+                  }}
+                  value={deletionStatus}
+                  selectedOptions={[deletionStatus]}
+                  onOptionSelect={(_, d) => {
+                    const option = DELETION_OPTIONS.find((value) => value === d.optionValue);
+                    if (option) setDeletionStatus(option);
+                  }}
+                >
+                  {DELETION_OPTIONS.map((option) => (
+                    <Option key={option} value={option}>{option}</Option>
+                  ))}
+                </Dropdown>
+              </Field>
               <Field label="Bot status">
                 <Dropdown
                   style={{
@@ -655,6 +705,12 @@ export default function DashboardPage({ admin }: { admin: AdminInfo }) {
         open={selected != null}
         onClose={() => dispatch(selectRegistration(null))}
         onActionComplete={handleActionComplete}
+        onViewHistory={(registration) => {
+          const params = new URLSearchParams({ appId: registration.appId });
+          if (registration.region) params.set('region', registration.region);
+          dispatch(selectRegistration(null));
+          setHistoryPath(`/operation-history?${params.toString()}`);
+        }}
       />
 
       <NotificationPanel
