@@ -139,10 +139,19 @@ The TGS access mode is explicitly selected through configuration:
 | Setting | Local TGS | DEV TGS from local development | DEV TGS from App Service |
 |---|---|---|---|
 | `Tgs:AuthenticationMode` | `DevelopmentAccessToken` | `DevelopmentClientSecret` | `ManagedIdentity` |
-| `Tgs:BaseUrl` | `https://localhost:8450` | `https://dev.teamsgraph.teams.microsoft.net` | `https://dev.teamsgraph.teams.microsoft.net` |
+| `Tgs:BaseUrl` | `https://localhost:8659` | `https://dev.teamsgraph.teams.microsoft.net` | `https://dev.teamsgraph.teams.microsoft.net` |
 | Token source | LocalTokenGenerator | Admin Portal app client secret | Admin Portal app + system-assigned managed identity FIC |
 
-When Agent Onboarding TGS runs locally at `https://localhost:8450`, use the
+For local TGS, port `8659` is the CallingAgentConfigurationServices HTTPS endpoint
+in its service manifest and launch profile. `https://localhost` uses port `443`
+and reaches the local gateway instead. If TGS returns `404` with
+`Requested API is not supported. Please check the path.`, check the effective
+`Tgs:BaseUrl` (including environment-variable and User Secrets overrides), the
+gateway route configuration, and whether the target service has the API deployed.
+Restart the portal after changing TGS settings; the singleton TGS client captures
+its options when it is created.
+
+When Agent Onboarding TGS runs locally at `https://localhost:8659`, use the
 LocalTokenGenerator provided by the Teams Graph repository to generate a test
 token. The Microsoft tenant does not support this local token flow. Use a test
 tenant where application provisioning and consent have been completed:
